@@ -24,10 +24,22 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $order);
 
-        $order->load(['items.product', 'transactions', 'statusLogs', 'coupon']);
+        $order->load(['items.product', 'transactions', 'statusLogs', 'coupon', 'enrollments.product']);
 
         return Inertia::render('Orders/Show', [
             'order' => $order,
+            // Enrollments drive the download buttons: only the order's own
+            // enrollments, with remaining downloads, are exposed.
+            'enrollments' => $order->enrollments->map(fn ($enrollment) => [
+                'id' => $enrollment->id,
+                'product_title' => $enrollment->product->title,
+                'product_slug' => $enrollment->product->slug,
+                'status' => $enrollment->status->value,
+                'download_count' => $enrollment->download_count,
+                'remaining_downloads' => $enrollment->remainingDownloads(),
+                'can_download' => $enrollment->canDownload(),
+                'has_file' => $enrollment->product->file_ref !== null && $enrollment->product->file_ref !== '',
+            ])->all(),
         ]);
     }
 }

@@ -1,9 +1,296 @@
+@import '@fontsource/vazirmatn/400.css';
+@import '@fontsource/vazirmatn/500.css';
+@import '@fontsource/vazirmatn/600.css';
+@import '@fontsource/vazirmatn/700.css';
+@import '@fontsource/vazirmatn/800.css';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Helix theme (spec v3 §2.2): the shop's own dark palette. */
+    --color-night: #08090d;
+    --color-surface: #10121a;
+    --color-surface-2: #141824;
+    --color-line: #2b3247;
+    --color-ink: #f2f4f8;
+    --color-muted: #9aa3b2;
+    --color-violet-dark: #7c3aed;
+    --color-violet: #8b5cf6;
+    --color-violet-light: #a78bfa;
+    --color-teal: #00e5ff;
+    --color-teal-light: #7defff;
+    --color-teal-dark: #00b8cc;
+    --color-amber: #ffb300;
+    --color-success: #4ade80;
+    --color-success-bg: #0e2a1b;
+    --color-danger: #f87171;
+    --color-warning: #fbbf24;
+    --color-focus: #a78bfa;
 }
+
+:root {
+    color-scheme: dark;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--color-night);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Visible keyboard focus everywhere (spec §3.2). */
+:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* Sticky headers must not cover a focused element or an anchor target. */
+[id] {
+    scroll-margin-top: 72px;
+}
+
+/* Component classes live in the components layer so Tailwind utilities
+   (e.g. hidden / lg:hidden / sm:inline-flex) always win over them.
+   Unlayered author CSS beats every @layer rule in the cascade, which is
+   why `.btn { display: inline-flex }` used to override `lg:hidden`. */
+@layer components {
+/* 1340px centred container, 16px side padding (spec §2.2). */
+.wrap {
+    width: 100%;
+    max-width: 1340px;
+    margin-inline: auto;
+    padding-inline: 16px;
+}
+
+/* Helix mark (spec §2.3): 4x22px vertical bar, teal tip + violet body.
+   The only bold decorative element; used on section titles, the active
+   nav link and the top edge of a hovered course card. */
+.helix-mark {
+    flex: none;
+    width: 4px;
+    height: 22px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--color-teal) 0 6px, var(--color-violet) 6px 100%);
+}
+
+/* Buttons (spec §3.2, §6.1). */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-inline: 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 100ms ease;
+    touch-action: manipulation;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background-color: var(--color-violet-dark);
+    color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: #6d28d9;
+}
+
+.btn-ghost {
+    background-color: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-line);
+}
+
+.btn-ghost:hover:not(:disabled) {
+    border-color: var(--color-violet);
+    color: var(--color-teal-light);
+}
+
+.btn-danger-ghost {
+    background-color: transparent;
+    color: var(--color-danger);
+    border-color: var(--color-line);
+}
+
+.btn-danger-ghost:hover:not(:disabled) {
+    border-color: var(--color-danger);
+}
+
+/* Form controls (spec §3.3). */
+.field-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
+}
+
+.input {
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.input::placeholder {
+    color: var(--color-muted);
+}
+
+.input[aria-invalid='true'] {
+    border-color: var(--color-danger);
+}
+
+.field-error {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--color-danger);
+}
+
+.field-hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--color-muted);
+}
+
+/* Cards and panels. */
+.card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+}
+
+.panel {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    padding-inline: 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: var(--color-surface-2);
+    color: var(--color-muted);
+    border: 1px solid var(--color-line);
+}
+
+.chip-new {
+    color: var(--color-success);
+    background-color: var(--color-success-bg);
+    border-color: transparent;
+}
+
+/* Course card hover: helix mark on the top edge + lighter border, no lift (spec §6.1). */
+.course-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.course-card::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-teal) 0 24px, var(--color-violet) 24px 100%);
+    opacity: 0;
+    transition: opacity 150ms ease;
+}
+
+.course-card:hover::before,
+.course-card:focus-within::before {
+    opacity: 1;
+}
+
+.course-card:hover {
+    border-color: var(--color-violet);
+}
+
+/* Horizontal scrollers (carousels, nav rows): no visible scrollbar. */
+.no-scrollbar {
+    scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* Single coordinated entrance: only the hero cover animates (spec §3.4). */
+@keyframes hero-cover-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-cover {
+    animation: hero-cover-in 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .hero-cover {
+        animation: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .card,
+    .panel,
+    .input,
+    .btn-ghost {
+        border-color: var(--color-muted);
+    }
+}
+} /* @layer components */

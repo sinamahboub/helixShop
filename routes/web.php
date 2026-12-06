@@ -5,16 +5,24 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MyCoursesController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Home');
-});
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Public browsing (task 80): categories and course detail per spec v3.
+// Only categories with real products have a page; inactive products 404.
+Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
+Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+Route::get('/courses/{product:slug}', [CourseController::class, 'show'])->name('courses.show');
 
 // Authentication (task 78). Pages Auth/Register, Auth/Login and
 // Auth/VerifyEmail are built by the frontend task (80).
@@ -57,6 +65,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::get('/my-courses', [MyCoursesController::class, 'index'])->name('my-courses.index');
     Route::post('/orders/{order}/pay', [PaymentController::class, 'retry'])->middleware('throttle:10,1')->name('orders.pay');
     Route::post('/downloads/enrollments/{enrollment}', [DownloadController::class, 'create'])->name('downloads.create');
 });
