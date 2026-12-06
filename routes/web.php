@@ -4,6 +4,11 @@ use App\Http\Controllers\Admin\UserRoleController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -36,5 +41,32 @@ Route::middleware('auth')->group(function () {
     Route::patch('/admin/users/{user}/role', [UserRoleController::class, 'update'])->name('admin.users.role');
 });
 
-// Checkout routes (task 79) must use the `verified` middleware:
-// email verification is mandatory before checkout (MustVerifyEmail).
+// Shop (task 79). Pages Cart/Index, Checkout/Index, Orders/Index and
+// Orders/Show are built by the frontend task (80).
+// The cart lives in the session, so guests can fill it; checkout, orders
+// and downloads need a logged-in user with a verified email.
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
+Route::patch('/cart/{product}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/{product}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/pay', [PaymentController::class, 'retry'])->middleware('throttle:10,1')->name('orders.pay');
+    Route::post('/downloads/enrollments/{enrollment}', [DownloadController::class, 'create'])->name('downloads.create');
+});
+
+// ZarinPal returns the customer here; the customer may or may not be
+// logged in at this point, so the callback is public. The authority is
+// looked up in the database and the amount comes from the stored order;
+// nothing from the query string is trusted.
+Route::get('/payment/callback', [PaymentController::class, 'callback'])->middleware('throttle:30,1')->name('payment.callback');
+
+// One-time download links are temporary signed URLs (60 minutes);
+// the token itself is also checked against its stored hash.
+Route::get('/downloads/file/{token}', [DownloadController::class, 'file'])->middleware('signed')->name('downloads.file');
