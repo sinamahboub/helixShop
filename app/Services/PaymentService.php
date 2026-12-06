@@ -145,7 +145,10 @@ class PaymentService
                 'admin_user_id' => null,
             ]);
 
-            $order->update(['reconciliation_status' => ReconciliationStatus::Required]);
+            $order->update([
+                'reconciliation_status' => ReconciliationStatus::Required,
+                'reconciliation_note' => $reason,
+            ]);
         });
     }
 }

@@ -70,9 +70,13 @@ class CheckoutController extends Controller
         }
 
         $user = $request->user();
+        // Keep the session code before resolveCoupon(): it clears an
+        // invalid code from the session, so reading it afterwards would
+        // hide the "coupon no longer valid" error (dead branch).
+        $couponCode = $this->cart->couponCode();
         $coupon = $this->resolveCoupon($user);
 
-        if ($this->cart->couponCode() !== null && $coupon === null) {
+        if ($couponCode !== null && $coupon === null) {
             return back()->withErrors(['coupon' => 'کوپن دیگر معتبر نیست.'])->withInput();
         }
 
