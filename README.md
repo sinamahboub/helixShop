@@ -1,28 +1,28 @@
 # helixShop
 
-فروشگاه آنلاین دوره‌های آموزشی — بازنویسی کامل myShop با Laravel.
+An online store for training courses — a complete rewrite of myShop with Laravel.
 
-myShop یک فروشگاه ساده PHP بود؛ helixShop همان فروشگاه است، از صفر با Laravel نوشته شده: احراز هویت امن، سبد خرید، سفارش و پرداخت زرین‌پال، دانلود امن دوره‌ها و پنل ادمین. همه‌چیز با داده واقعی کار می‌کند؛ هیچ عدد، امتیاز یا تخفیف نمایشی در کد نیست.
+myShop was a simple PHP shop; helixShop is the same shop, written from scratch with Laravel: secure authentication, a shopping cart, orders and ZarinPal payments, secure course downloads, and an admin panel. Everything works with real data; there are no showcase numbers, ratings, or discounts in the code.
 
-## استک
+## Stack
 
 - PHP 8.3 — Laravel 13
-- MySQL 8.4 یا MariaDB 10.11 به بالا
+- MySQL 8.4 or MariaDB 10.11+
 - Inertia 3 + React 19 — Vite 7 — Tailwind 4
-- Pest برای تست
+- Pest for testing
 
-## امکانات
+## Features
 
-- **فروشگاه:** فهرست دوره‌ها و دسته‌ها، جستجو و فیلتر (مرتب‌سازی، بازه قیمت)، صفحه جزئیات دوره با تب‌ها و سرفصل‌ها.
-- **سبد و سفارش:** سبد در سشن، قیمت همیشه از دیتابیس خوانده می‌شود، کوپن در هر مرحله دوباره اعتبارسنجی می‌شود، خرید تکراری یک دوره مسدود است، رزرو سفارش ۱۵ دقیقه‌ای است و سفارش‌های منقضی با اسکجولر آزاد می‌شوند.
-- **پرداخت زرین‌پال:** درگاه با قرارداد (Gateway) جدا شده؛ callback مبلغ را از سفارش ذخیره‌شده می‌خواند، نه از کوئری‌استیرینگ؛ کد ۱۰۰/۱۰۱ موفق است و تکراری اجرا نمی‌شود؛ مغایرت‌ها ثبت می‌شوند.
-- **دانلود امن:** توکن یک‌بارمصرف با هش sha256، لینک امضاشده ۶۰ دقیقه‌ای، سقف ۵ دانلود برای هر ثبت‌نام، فایل از دیسک خصوصی تحویل داده می‌شود و path traversal رد می‌شود.
-- **احراز هویت:** ثبت‌نام، ورود و خروج، تایید ایمیل با لینک امضاشده، remember-me با هش و چرخش در هر استفاده، سشن ۶۰ دقیقه‌ای، قفل ورود بعد از ۵ تلاش ناموفق در ۱۵ دقیقه.
-- **پنل ادمین (`/admin`):** داشبورد، مدیریت محصولات، دسته‌ها، سفارش‌ها (مشاهده و لغو سفارش پرداخت‌نشده)، کوپن‌ها و کاربران؛ تغییر نقش کاربر فقط با ادمین است و همیشه در `admin_audit_logs` ثبت می‌شود.
+- **Shop:** course and category listings, search and filters (sorting, price range), course detail pages with tabs and syllabi.
+- **Cart and orders:** cart kept in the session, prices always read from the database, coupons re-validated at every step, re-purchasing a course is blocked, orders are reserved for 15 minutes, and expired orders are released by the scheduler.
+- **ZarinPal payments:** the gateway is separated behind a contract (Gateway); the callback reads the amount from the saved order, not from the query string; codes 100/101 mean success and are never processed twice; mismatches are logged.
+- **Secure downloads:** one-time token with a sha256 hash, a signed 60-minute link, a cap of 5 downloads per enrollment, files served from a private disk, and path traversal rejected.
+- **Authentication:** registration, login and logout, email verification with a signed link, remember-me with hashing and rotation on every use, 60-minute sessions, login locked after 5 failed attempts in 15 minutes.
+- **Admin panel (`/admin`):** dashboard, management of products, categories, orders (viewing and cancelling unpaid orders), coupons, and users; changing a user's role is admin-only and is always recorded in `admin_audit_logs`.
 
-## نصب و اجرا
+## Installation and Running
 
-پیش‌نیاز: PHP 8.3 با افزونه‌های لازم، Composer، Node 20 به بالا، MySQL 8.4 یا MariaDB 10.11 به بالا.
+Prerequisites: PHP 8.3 with the required extensions, Composer, Node 20+, MySQL 8.4 or MariaDB 10.11+.
 
 ```bash
 git clone https://github.com/sinamahboub/helixShop.git
@@ -33,7 +33,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-در `.env` این‌ها را بگذار:
+Put these in `.env`:
 
 ```env
 APP_NAME=helixShop
@@ -55,7 +55,7 @@ ZARINPAL_MERCHANT_ID=...
 ZARINPAL_SANDBOX=false
 ```
 
-`ZARINPAL_MERCHANT_ID` راز است؛ فقط در `.env` سرور استقرار می‌ماند و هیچ‌وقت کامیت نمی‌شود. برای تست با سندباکس زرین‌پال، `ZARINPAL_SANDBOX=true` بگذار.
+`ZARINPAL_MERCHANT_ID` is a secret; it stays only in the deployment server's `.env` and is never committed. For testing with the ZarinPal sandbox, set `ZARINPAL_SANDBOX=true`.
 
 ```bash
 php artisan migrate --force
@@ -63,47 +63,47 @@ npm run build
 php artisan serve
 ```
 
-اسکجولر (آزادسازی سفارش‌های منقضی، هر ۵ دقیقه) با کرون سیستم:
+The scheduler (releasing expired orders, every 5 minutes) via the system cron:
 
 ```cron
 * * * * * cd /path/to/helixShop && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-## تست
+## Tests
 
 ```bash
 ./vendor/bin/pest
 ```
 
-تست‌ها روی دیتابیس جدای تست اجرا می‌شوند (`helixshop_test`؛ تنظیمات در `phpunit.xml` و `.env.testing`) و هیچ‌وقت به دیتابیس واقعی دست نمی‌زنند.
+Tests run against a separate test database (`helixshop_test`; configured in `phpunit.xml` and `.env.testing`) and never touch the real database.
 
-## نکته‌های امنیتی
+## Security Notes
 
-- قیمت، تخفیف و مبلغ پرداخت همیشه سمت سرور و از دیتابیس محاسبه می‌شوند؛ ورودی کاربر در مبلغ هیچ اثری ندارد.
-- دانلود فقط برای مالک ثبت‌نام است و با توکن یک‌بارمصرف انجام می‌شود.
-- دستورهای مخرب Artisan مثل `migrate:fresh` فقط روی دیتابیس تست اجرا می‌شوند؛ روی دیتابیس واقعی هرگز.
-- سشن ۶۰ دقیقه‌ای فقط وقتی اعمال می‌شود که `SESSION_LIFETIME=60` در `.env` استقرار باشد.
+- Prices, discounts, and payment amounts are always computed server-side from the database; user input has no effect on the amount.
+- Downloads are only for the enrollment owner, using a one-time token.
+- Destructive Artisan commands such as `migrate:fresh` only run against the test database; never against the real database.
+- The 60-minute session only applies when `SESSION_LIFETIME=60` is set in the deployment `.env`.
 
-## ساختار پروژه
+## Project Structure
 
 ```
 app/
-  Console/Commands/   # آزادسازی سفارش‌های منقضی
-  Contracts/          # قرارداد درگاه پرداخت
-  Enums/              # نقش، وضعیت سفارش/پرداخت، نوع محصول/کوپن
+  Console/Commands/   # releasing expired orders
+  Contracts/          # payment gateway contract
+  Enums/              # role, order/payment status, product/coupon type
   Http/
-    Controllers/      # فروشگاه، احراز هویت، Admin/*
-    Middleware/       # اشتراک Inertia، remember-me
-    Requests/         # اعتبارسنجی ورودی (از جمله Admin/*)
-  Models/             # مدل‌های Eloquent — ۱۹ جدول فروشگاه
-  Policies/           # مجوزها (ادمین، مالک سفارش)
-  Services/           # منطق فروشگاه، احراز هویت، سبد، زرین‌پال
-database/migrations/  # مایگریشن‌های ۱۹ جدول
-resources/js/         # صفحه‌های React (فروشگاه + Admin/*)
-routes/               # web.php، console.php (زمان‌بندی)
-tests/                # تست‌های Pest
+    Controllers/      # shop, authentication, Admin/*
+    Middleware/       # Inertia sharing, remember-me
+    Requests/         # input validation (including Admin/*)
+  Models/             # Eloquent models — 19 shop tables
+  Policies/           # authorizations (admin, order owner)
+  Services/           # shop, authentication, cart, ZarinPal logic
+database/migrations/  # migrations for the 19 tables
+resources/js/         # React pages (shop + Admin/*)
+routes/               # web.php, console.php (scheduling)
+tests/                # Pest tests
 ```
 
-## لایسنس
+## License
 
 MIT
