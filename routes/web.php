@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CouponController as AdminCouponController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\UserRoleController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmailVerificationController;
@@ -47,6 +54,19 @@ Route::middleware('auth')->group(function () {
     // Role changes are admin-only (UserPolicy::updateRole) and always
     // written to admin_audit_logs by AuthService::changeRole.
     Route::patch('/admin/users/{user}/role', [UserRoleController::class, 'update'])->name('admin.users.role');
+});
+
+// Admin panel (task 83). Plain, functional pages under Admin/*; admin
+// pages are admin-only (policies + isAdmin checks in the controllers).
+Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('products', AdminProductController::class)->except(['show']);
+    Route::resource('categories', AdminCategoryController::class)->except(['show']);
+    Route::resource('coupons', AdminCouponController::class)->except(['show']);
+    Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);
+    Route::patch('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
+    Route::resource('users', AdminUserController::class)->only(['index', 'show']);
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 });
 
 // Shop (task 79). Pages Cart/Index, Checkout/Index, Orders/Index and

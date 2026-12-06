@@ -23,7 +23,7 @@ class UserRoleController extends Controller
         /** @var User $admin */
         $admin = $request->user();
 
-        $auth->changeRole($admin, $user, $validated['role']);
+        $auth->changeRole($admin, $user, UserRole::from($validated['role']));
 
         return back()->with('status', 'role-updated');
     }
